@@ -1,0 +1,14 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Internal Server Error - WriteSphere{% endblock %}
+
+{% block content %}
+<div class="row text-center mt-5">
+    <div class="col-md-6 mx-auto">
+        <h1 class="display-1 fw-bold text-danger">500</h1>
+        <h2 class="mb-4">Internal Server Error</h2>
+        <p class="lead text-muted mb-5">Something went wrong on our end. We are working to fix it. Please try again later.</p>
+        <a href="{% url 'blog-home' %}" class="btn btn-primary btn-lg rounded-pill px-5">Go to Homepage</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Delete Post - WriteSphere{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card card-rounded shadow-sm p-4 text-center mt-5 border-danger">
+            <h2 class="text-danger mb-4"><i class="bi bi-exclamation-triangle"></i> Delete Post</h2>
+            <p class="lead">Are you sure you want to delete the post <strong>"{{ post.title }}"</strong>?</p>
+            <p class="text-muted small">This action cannot be undone.</p>
+            
+            <form method="POST" class="mt-4" id="ajaxDeleteForm">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger rounded-pill px-4 me-2" id="deleteBtn">Yes, Delete</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{% url 'post-detail' post.slug %}">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const deleteForm = document.getElementById('ajaxDeleteForm');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('deleteBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
+            btn.disabled = true;
+
+            fetch(window.location.href, {
+                method: 'POST',
+                body: new FormData(this),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': window.getCookie('csrftoken'),
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (window.showToast) window.showToast('success', 'Post deleted successfully.');
+                    setTimeout(() => window.location.href = data.redirect_url, 1500);
+                } else {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    if (window.showToast) window.showToast('danger', 'Failed to delete post.');
+                }
+            })
+            .catch(error => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                if (window.showToast) window.showToast('danger', 'Network error.');
+            });
+        });
+    }
+});
+</script>
+    </div>
+</div>
+{% endblock %}

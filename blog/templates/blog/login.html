@@ -1,0 +1,89 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Login - WriteSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center h-100" style="min-height: 75vh;">
+    <div class="col-xl-10 col-lg-12">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden auth-card animate-fade-in">
+            <div class="row g-0">
+                <!-- Left Side: Branding & Illustration -->
+                <div class="col-md-6 auth-brand-bg d-none d-md-flex flex-column justify-content-center p-5 text-white position-relative">
+                    <!-- Abstract shapes in background via CSS -->
+                    <div class="position-relative z-1">
+                        <h2 class="display-5 fw-bold mb-3">Welcome Back!</h2>
+                        <p class="lead mb-5 text-white-50">Log in to continue your journey and share your stories with the world.</p>
+                        
+                        <ul class="list-unstyled mb-0 auth-feature-list">
+                            <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-info me-3 fs-5"></i> Write and publish easily</li>
+                            <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-info me-3 fs-5"></i> Connect with readers globally</li>
+                            <li class="mb-3 d-flex align-items-center"><i class="bi bi-check-circle-fill text-info me-3 fs-5"></i> Grow your personal brand</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Right Side: Login Form -->
+                <div class="col-md-6 bg-body p-4 p-sm-5 d-flex flex-column justify-content-center auth-form-wrapper">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold fs-2 text-primary mb-1">Sign In</h3>
+                        <p class="text-muted small">Access your WriteSphere account</p>
+                    </div>
+
+                    <!-- Social Login Buttons (UI Only) -->
+                    <div class="d-flex gap-3 mb-4">
+                        <button type="button" class="btn btn-outline-secondary w-50 rounded-pill d-flex align-items-center justify-content-center gap-2 btn-social">
+                            <i class="bi bi-google"></i> Google
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary w-50 rounded-pill d-flex align-items-center justify-content-center gap-2 btn-social">
+                            <i class="bi bi-github"></i> GitHub
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4 auth-divider">
+                        <hr class="flex-grow-1 text-muted">
+                        <span class="mx-3 text-muted small fw-bold">OR CONTINUE WITH</span>
+                        <hr class="flex-grow-1 text-muted">
+                    </div>
+
+                    <form method="POST" class="needs-validation text-start auth-form" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">USERNAME</label>
+                            <div class="input-group auth-input-group">
+                                <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                                {{ form.username }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label fw-bold small text-muted mb-0">PASSWORD</label>
+                                <a href="#" class="small text-decoration-none fw-bold auth-link">Forgot password?</a>
+                            </div>
+                            <div class="input-group auth-input-group mt-2 position-relative">
+                                <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                                {{ form.password }}
+                                <!-- Password toggle will be injected by main.js, but we ensure right padding via CSS -->
+                            </div>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label text-muted small" for="rememberMe">Remember me for 30 days</label>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm auth-btn">Sign In</button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-0">Don't have an account? <a href="{% url 'register' %}" class="fw-bold text-decoration-none auth-link">Sign up</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Page Not Found - WriteSphere{% endblock %}
+
+{% block content %}
+<div class="row text-center mt-5">
+    <div class="col-md-6 mx-auto">
+        <h1 class="display-1 fw-bold text-primary">404</h1>
+        <h2 class="mb-4">Oops! Page Not Found</h2>
+        <p class="lead text-muted mb-5">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+        <a href="{% url 'blog-home' %}" class="btn btn-primary btn-lg rounded-pill px-5">Go to Homepage</a>
+    </div>
+</div>
+{% endblock %}

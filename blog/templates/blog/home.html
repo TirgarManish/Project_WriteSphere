@@ -1,0 +1,124 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Home - WriteSphere{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="p-5 text-center text-white rounded-3 mb-5 shadow-sm" style="background: var(--primary-gradient);">
+    <h1 class="display-4 fw-bold">Welcome to WriteSphere</h1>
+    <p class="lead">A modern platform to share your thoughts, stories, and ideas.</p>
+    {% if not user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'register' %}" class="btn btn-light text-primary btn-lg rounded-pill px-4 me-2 fw-bold shadow-sm">Get Started</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg rounded-pill px-4 shadow-sm">Login</a>
+        </div>
+    {% else %}
+        <div class="mt-4 mb-4">
+            <a href="{% url 'post-create' %}" class="btn btn-light text-primary btn-lg rounded-pill px-4 fw-bold shadow-sm"><i class="bi bi-pencil-square"></i> Create New Post</a>
+        </div>
+    {% endif %}
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8 col-lg-6">
+            <form method="GET" action="{% url 'blog-home' %}" class="d-flex bg-white rounded-pill p-1 shadow-sm">
+                <input type="text" name="q" value="{{ query }}" class="form-control border-0 rounded-pill px-4 bg-transparent" placeholder="Search by title, author, category, or content..." aria-label="Search">
+                <button class="btn btn-primary rounded-pill px-4" type="submit"><i class="bi bi-search"></i> Search</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Blog Grid -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for post in posts %}
+        <div class="col">
+            <div class="card card-rounded card-hover h-100 border-0">
+                {% if post.cover_image %}
+                    <!-- Skeleton Wrapper -->
+                    <div class="position-relative" style="height: 200px; overflow: hidden; border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                        <div class="skeleton position-absolute w-100 h-100" style="z-index: 1;"></div>
+                        <img src="{{ post.cover_image.url }}" class="card-img-top position-relative" alt="{{ post.title }}" style="height: 200px; object-fit: cover; z-index: 2;" onload="this.previousElementSibling.style.display='none'">
+                    </div>
+                {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white" style="height: 200px; border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                        <i class="bi bi-image fs-1 opacity-50"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2 d-flex justify-content-between align-items-center">
+                        {% if post.category %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">{{ post.category.name }}</span>
+                        {% endif %}
+                        <small class="text-muted"><i class="bi bi-clock"></i> {{ post.get_reading_time }} min read</small>
+                    </div>
+                    <h5 class="card-title fw-bold mt-2"><a href="{{ post.get_absolute_url }}" class="text-decoration-none text-reset stretched-link">{{ post.title }}</a></h5>
+                    <p class="card-text text-muted">{{ post.content|truncatewords:20 }}</p>
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center position-relative" style="z-index: 3;">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ post.author.profile.image.url }}" class="rounded-circle me-2 border shadow-sm" width="35" height="35" style="object-fit: cover;">
+                            <small class="fw-bold">{{ post.author.username }}</small>
+                        </div>
+                        <div class="text-muted small">
+                            <span class="me-2"><i class="bi bi-eye"></i> {{ post.views }}</span>
+                            <span><i class="bi bi-heart-fill text-danger"></i> {{ post.likes.count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-journal-x display-1 text-muted opacity-25"></i>
+                <h3 class="mt-3 text-muted">No stories yet.</h3>
+                <p class="text-muted">Be the first to share something amazing.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'post-create' %}" class="btn btn-primary rounded-pill mt-3 px-4">Start Writing</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<div class="d-flex justify-content-center mt-5">
+    <nav aria-label="Blog Pagination">
+        <ul class="pagination pagination-lg">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link rounded-pill px-4 mx-1" href="?page=1{% if query %}&q={{ query }}{% endif %}"><i class="bi bi-chevron-double-left"></i> First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link rounded-pill px-3 mx-1" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}"><i class="bi bi-chevron-left"></i></a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link rounded-pill px-4 mx-1"><i class="bi bi-chevron-double-left"></i> First</span></li>
+                <li class="page-item disabled"><span class="page-link rounded-pill px-3 mx-1"><i class="bi bi-chevron-left"></i></span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active" aria-current="page"><span class="page-link rounded-pill px-3 mx-1">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link rounded-pill px-3 mx-1" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link rounded-pill px-3 mx-1" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}"><i class="bi bi-chevron-right"></i></a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link rounded-pill px-4 mx-1" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Last <i class="bi bi-chevron-double-right"></i></a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link rounded-pill px-3 mx-1"><i class="bi bi-chevron-right"></i></span></li>
+                <li class="page-item disabled"><span class="page-link rounded-pill px-4 mx-1">Last <i class="bi bi-chevron-double-right"></i></span></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

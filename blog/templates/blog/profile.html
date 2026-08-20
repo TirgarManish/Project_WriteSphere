@@ -1,0 +1,100 @@
+{% extends "blog/base.html" %}
+
+{% block title %}Profile - WriteSphere{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar Profile Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card card-rounded text-center p-4">
+            <div class="position-relative d-inline-block mx-auto mb-3">
+                <img src="{{ user.profile.image.url }}" class="rounded-circle border border-3 border-primary shadow-sm" width="150" height="150" style="object-fit: cover;">
+            </div>
+            <h3 class="fw-bold mb-1">{{ user.username }}</h3>
+            <p class="text-muted mb-3">{{ user.email }}</p>
+            {% if user.profile.bio %}
+                <p class="small text-muted">{{ user.profile.bio }}</p>
+            {% endif %}
+            
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                {% if user.profile.website %}
+                    <a href="{{ user.profile.website }}" target="_blank" class="text-secondary fs-5"><i class="bi bi-globe"></i></a>
+                {% endif %}
+                {% if user.profile.twitter %}
+                    <a href="{{ user.profile.twitter }}" target="_blank" class="text-secondary fs-5"><i class="bi bi-twitter"></i></a>
+                {% endif %}
+                {% if user.profile.instagram %}
+                    <a href="{{ user.profile.instagram }}" target="_blank" class="text-secondary fs-5"><i class="bi bi-instagram"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="col-md-8">
+        <div class="card card-rounded p-4">
+            <h4 class="fw-bold mb-4 border-bottom pb-2">Edit Profile</h4>
+            <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <!-- User Form -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">USERNAME</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-person"></i></span>
+                            {{ u_form.username }}
+                            <div class="invalid-feedback">Please enter a valid username.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-muted">EMAIL</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-envelope"></i></span>
+                            {{ u_form.email }}
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Form -->
+                    <div class="col-12 mt-4">
+                        <label class="form-label fw-bold small text-muted">BIO</label>
+                        {{ p_form.bio }}
+                    </div>
+                    <div class="col-md-12 mt-3">
+                        <label class="form-label fw-bold small text-muted">PROFILE PICTURE</label>
+                        {{ p_form.image }}
+                        <!-- JS Image preview will be injected here by main.js -->
+                    </div>
+                    
+                    <h5 class="fw-bold mt-4 pt-3 border-top text-muted small">SOCIAL LINKS</h5>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Facebook</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-facebook"></i></span>
+                            {{ p_form.facebook }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Twitter</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-twitter"></i></span>
+                            {{ p_form.twitter }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">Instagram</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-instagram"></i></span>
+                            {{ p_form.instagram }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top text-end">
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm fw-bold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
